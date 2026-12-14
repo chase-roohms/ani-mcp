@@ -663,7 +663,7 @@ export const defaultHandlers = [
           id: 99,
           mediaId: (body.variables?.mediaId as number) ?? 1,
           status: (body.variables?.status as string) ?? "CURRENT",
-          score: (body.variables?.score as number) ?? 0,
+          scoreRaw: (body.variables?.scoreRaw as number) ?? 0,
           progress: (body.variables?.progress as number) ?? 0,
           progressVolumes: (body.variables?.progressVolumes as number) ?? 0,
         },

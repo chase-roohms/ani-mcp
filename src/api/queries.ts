@@ -427,7 +427,7 @@ export const SAVE_MEDIA_LIST_ENTRY_MUTATION = `
       id
       mediaId
       status
-      score(format: POINT_10)
+      scoreRaw: score(format: POINT_100)
       progress
       progressVolumes
     }
@@ -441,7 +441,7 @@ export const MEDIA_LIST_ENTRY_QUERY = `
       id
       mediaId
       status
-      score(format: POINT_10)
+      score(format: POINT_10_DECIMAL)
       progress
       progressVolumes
       notes
@@ -456,7 +456,7 @@ export const LIST_LOOKUP_QUERY = `
     MediaList(mediaId: $mediaId, userName: $userName) {
       id
       status
-      score(format: POINT_10)
+      score(format: POINT_10_DECIMAL)
       progress
       progressVolumes
       updatedAt
@@ -500,7 +500,7 @@ export const USER_LIST_QUERY = `
         isCustomList
         entries {
           id
-          score(format: POINT_10)  # normalize to 1-10 scale regardless of user's profile setting
+          score(format: POINT_10_DECIMAL)  # preserve each 100-point step on the internal 0–10 scale
           progress
           progressVolumes
           status
@@ -539,7 +539,7 @@ export const COMPLETED_BY_DATE_QUERY = `
         sort: FINISHED_ON_DESC
       ) {
         id
-        score(format: POINT_10)
+        score(format: POINT_10_DECIMAL)
         progress
         progressVolumes
         status

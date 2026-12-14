@@ -634,44 +634,72 @@ export const UpdateProgressInputSchema = z.object({
 
 export type UpdateProgressInput = z.infer<typeof UpdateProgressInputSchema>;
 
-/** Input for adding a title to the user's list */
-export const AddToListInputSchema = z.object({
-  mediaId: z
+// Preserve the original 0–10 input. Explicit scoreRaw disambiguates 1–10 out of 100.
+const ratingFields = {
+  scoreRaw: z
     .number()
     .int()
-    .positive()
-    .describe("AniList media ID to add to the list"),
-  status: z
-    .enum([
-      "CURRENT",
-      "PLANNING",
-      "COMPLETED",
-      "DROPPED",
-      "PAUSED",
-      "REPEATING",
-    ])
-    .describe("List status to set"),
+    .min(0)
+    .max(100)
+    .optional()
+    .describe(
+      "Exact AniList score from 0 to 100, integer. Prefer this for 100-point ratings. 0 clears. Omit score.",
+    ),
   score: z
     .number()
     .min(0)
-    .max(10)
+    .max(100)
+    .refine((n) => Number.isInteger(n <= 10 ? n * 10 : n), {
+      message:
+        "Use tenths on 0–10, or an integer above 10. For a 100-point rating use scoreRaw.",
+    })
     .optional()
-    .describe("Score on a 0-10 scale (e.g. 8.5). Omit to leave unscored."),
-});
+    .describe(
+      "Alternative to scoreRaw. 0–10 in tenths (9.7 = 97/100, 10 = 100/100), or an integer 11–100.",
+    ),
+};
+
+/** Input for adding a title to the user's list */
+export const AddToListInputSchema = z
+  .object({
+    mediaId: z
+      .number()
+      .int()
+      .positive()
+      .describe("AniList media ID to add to the list"),
+    status: z
+      .enum([
+        "CURRENT",
+        "PLANNING",
+        "COMPLETED",
+        "DROPPED",
+        "PAUSED",
+        "REPEATING",
+      ])
+      .describe("List status to set"),
+    ...ratingFields,
+  })
+  .refine(
+    ({ score, scoreRaw }) => score === undefined || scoreRaw === undefined,
+    {
+      message: "Provide at most one of scoreRaw or score.",
+    },
+  );
 
 export type AddToListInput = z.infer<typeof AddToListInputSchema>;
 
 /** Input for rating a title */
-export const RateInputSchema = z.object({
-  mediaId: z.number().int().positive().describe("AniList media ID to rate"),
-  score: z
-    .number()
-    .min(0)
-    .max(10)
-    .describe(
-      "Score on a 0-10 scale (decimals like 7.5 are supported). Use 0 to remove a score.",
-    ),
-});
+export const RateInputSchema = z
+  .object({
+    mediaId: z.number().int().positive().describe("AniList media ID to rate"),
+    ...ratingFields,
+  })
+  .refine(
+    ({ score, scoreRaw }) => (score === undefined) !== (scoreRaw === undefined),
+    {
+      message: "Provide exactly one of scoreRaw or score.",
+    },
+  );
 
 export type RateInput = z.infer<typeof RateInputSchema>;
 

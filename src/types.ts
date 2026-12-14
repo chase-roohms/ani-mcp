@@ -316,7 +316,7 @@ export interface SaveMediaListEntryResponse {
     id: number;
     mediaId: number;
     status: string;
-    score: number;
+    scoreRaw: number;
     progress: number;
     progressVolumes: number;
   };

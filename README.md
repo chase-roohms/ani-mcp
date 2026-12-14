@@ -4,11 +4,33 @@
 
 # ani-mcp
 
-[![npm version](https://img.shields.io/npm/v/ani-mcp?color=blue)](https://www.npmjs.com/package/ani-mcp)
-[![npm downloads](https://img.shields.io/npm/dm/ani-mcp)](https://www.npmjs.com/package/ani-mcp)
-[![CI](https://github.com/gavxm/ani-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/gavxm/ani-mcp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![MCP Bundle](https://img.shields.io/badge/Claude_Desktop-.mcpb-blueviolet)](https://github.com/gavxm/ani-mcp/releases/latest)
+## Home Lab fork
+
+This fork of [gavxm/ani-mcp](https://github.com/gavxm/ani-mcp) supports exact AniList ratings.
+Use `scoreRaw` for an integer from 0 to 100 on both `anilist_rate` and `anilist_add_to_list`.
+For example, `{"mediaId": 1, "scoreRaw": 97}` means 97/100. To set status and score
+together, include `"status": "COMPLETED"` when calling `anilist_add_to_list`.
+
+- Use one score field at a time. Zero clears a rating. Omit both on a status-only add.
+- Legacy `score` accepts 0–10 in tenths or an integer from 11 to 100.
+  `score: 9.7`, `score: 97` and `scoreRaw: 97` are equivalent.
+  `score: 10` is a perfect score. `scoreRaw: 10` is ten points out of 100.
+- The response reads the saved 100-point value from AniList. Lookups, lists and undo
+  snapshots preserve tenths on the internal 10-point scale.
+
+After CI passes on main, GitHub Actions publishes the Linux amd64 Home Lab image
+at `ghcr.io/chase-roohms/ani-mcp:sha-<full-commit>` and `:latest`. Pin the digest
+in Compose. This build uses `Dockerfile.homelab`, a non-root authenticated HTTP
+proxy on port 8000, and a stdio server. Configure `MCP_PROXY_AUTH_TOKEN` at
+runtime and pass `--allowed-host HOST:PORT -- /opt/run-ani-mcp.sh` for LAN use.
+The launcher defaults to public reads. To enable edits set `ANILIST_READ_ONLY=false`
+and supply `ANILIST_ACCESS_TOKEN` and the matching `ANILIST_USERNAME` at runtime.
+Keep credentials out of builds and version control.
+
+The npm and desktop distribution instructions below refer to upstream releases.
+To use this fork without the Home Lab proxy, build from this checkout.
+
+## Upstream features
 
 A smart [MCP](https://modelcontextprotocol.io) server for [AniList](https://anilist.co) that understands your anime and manga taste - not just raw API calls.
 
@@ -183,7 +205,7 @@ For write operations (updating progress, scoring, list edits), also add `ANILIST
 | --- | --- |
 | `anilist_update_progress` | Update episode or chapter progress |
 | `anilist_add_to_list` | Add a title to your list with a status |
-| `anilist_rate` | Score a title (0-10) |
+| `anilist_rate` | Score a title with scoreRaw (0–100) or score |
 | `anilist_delete_from_list` | Remove an entry from your list |
 | `anilist_undo` | Undo the last write operation |
 | `anilist_unscored` | List completed but unscored titles for batch scoring |

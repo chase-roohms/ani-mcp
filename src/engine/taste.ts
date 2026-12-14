@@ -310,7 +310,9 @@ export function formatTasteProfileText(profile: TasteProfile): string[] {
   // Score distribution bar chart
   if (profile.scoring.totalScored > 0) {
     lines.push("", "Score Distribution:");
-    for (let s = 10; s >= 1; s--) {
+    for (const s of Object.keys(profile.scoring.distribution)
+      .map(Number)
+      .sort((a, b) => b - a)) {
       const count = profile.scoring.distribution[s] ?? 0;
       if (count > 0) {
         // Cap at 30 chars

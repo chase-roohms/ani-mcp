@@ -1,7 +1,7 @@
 {
   "name": "ani-mcp",
-  "mcpName": "io.github.gavxm/ani-mcp",
-  "version": "0.15.8",
+  "private": true,
+  "version": "0.15.9",
   "description": "A smart [MCP](https://modelcontextprotocol.io) server for [AniList](https://anilist.co) that gets your anime/manga taste - not just API calls.",
   "type": "module",
   "main": "dist/index.js",
@@ -56,7 +56,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^25.6.0",
     "@types/sharp": "^0.32.0",
-    "@vitest/coverage-v8": "^4.1.4",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.2.0",
     "eslint-config-prettier": "^10.1.8",
     "msw": "^2.13.3",
@@ -64,6 +64,6 @@
     "tsx": "^4.21.0",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vitest": "^4.1.4"
+    "vitest": "^4.1.12"
   }
 }

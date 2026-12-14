@@ -26,6 +26,7 @@ import {
 } from "../schemas.js";
 import type {
   SaveMediaListEntryResponse,
+  ScoreFormat,
   DeleteMediaListEntryResponse,
   ToggleFavouriteResponse,
   SaveTextActivityResponse,
@@ -39,6 +40,29 @@ import {
   getTitle,
   getDefaultUsername,
 } from "../utils.js";
+
+/** Inputs have already passed the single-score and exact-precision schema checks. */
+function rawRating({
+  score,
+  scoreRaw,
+}: {
+  score?: number;
+  scoreRaw?: number;
+}): number | undefined {
+  if (scoreRaw !== undefined) return scoreRaw;
+  if (score === undefined) return undefined;
+  return score <= 10 ? score * 10 : score;
+}
+
+function savedRating(raw: number, format: ScoreFormat): string {
+  if (
+    format === "POINT_10_DECIMAL" ||
+    (format === "POINT_10" && raw % 10 === 0)
+  ) {
+    return formatScore(raw / 10, format);
+  }
+  return `${raw}/100`;
+}
 
 // === Auth Guard ===
 
@@ -186,7 +210,7 @@ export function registerWriteTools(server: FastMCP): void {
       "Add an anime or manga to your list with a status. " +
       "Use when the user wants to start watching, plan to watch, " +
       "or mark a title as completed. Requires ANILIST_TOKEN. " +
-      "Returns status, optional score, and entry ID.",
+      "Optional scoreRaw is an exact integer 0–100. Omit both score fields to preserve any previous score.",
     parameters: AddToListInputSchema,
     annotations: {
       title: "Add to List",
@@ -206,8 +230,8 @@ export function registerWriteTools(server: FastMCP): void {
           mediaId: args.mediaId,
           status: args.status,
         };
-        if (args.score !== undefined)
-          variables.scoreRaw = Math.round(args.score * 10);
+        const raw = rawRating(args);
+        if (raw !== undefined) variables.scoreRaw = raw;
 
         const [data, scoreFmt] = await Promise.all([
           anilistClient.query<SaveMediaListEntryResponse>(
@@ -235,8 +259,8 @@ export function registerWriteTools(server: FastMCP): void {
         });
 
         const scoreStr =
-          entry.score > 0
-            ? ` | Score: ${formatScore(entry.score, scoreFmt)}`
+          entry.scoreRaw > 0
+            ? ` | Score: ${savedRating(entry.scoreRaw, scoreFmt)}`
             : "";
         return [
           `Added to list.`,
@@ -256,8 +280,8 @@ export function registerWriteTools(server: FastMCP): void {
     name: "anilist_rate",
     description:
       "Score an anime or manga on your list. " +
-      "Use when the user wants to give a rating (0-10). Scores display in the user's " +
-      "preferred format (3/5/10/100-point). Use 0 to remove. Requires ANILIST_TOKEN.",
+      "Use exactly one of scoreRaw (integer 0–100, preferred) or score (0–10 in tenths or integer 11–100). " +
+      "Use 0 to remove. Requires ANILIST_TOKEN.",
     parameters: RateInputSchema,
     annotations: {
       title: "Rate Title",
@@ -276,7 +300,7 @@ export function registerWriteTools(server: FastMCP): void {
         const [data, scoreFmt] = await Promise.all([
           anilistClient.query<SaveMediaListEntryResponse>(
             SAVE_MEDIA_LIST_ENTRY_MUTATION,
-            { mediaId: args.mediaId, scoreRaw: Math.round(args.score * 10) },
+            { mediaId: args.mediaId, scoreRaw: rawRating(args) },
             { cache: null },
           ),
           getScoreFormat(),
@@ -294,14 +318,14 @@ export function registerWriteTools(server: FastMCP): void {
             operation: { type: "update", before },
             toolName: "anilist_rate",
             timestamp: Date.now(),
-            description: `Set score to ${args.score} on media ${args.mediaId}`,
+            description: `Set score to ${entry.scoreRaw}/100 on media ${args.mediaId}`,
           });
         }
 
         const scoreDisplay =
-          args.score === 0
+          entry.scoreRaw === 0
             ? "Score removed."
-            : `Score set to ${formatScore(entry.score, scoreFmt)}.`;
+            : `Score set to ${savedRating(entry.scoreRaw, scoreFmt)}.`;
         const lines = [scoreDisplay, `Entry ID: ${entry.id}`];
         if (before) lines.push(undoHint(before));
         return lines.join("\n");
