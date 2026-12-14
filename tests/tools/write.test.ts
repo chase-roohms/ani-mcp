@@ -59,7 +59,7 @@ describe("anilist_update_progress", () => {
         id: 99,
         mediaId: 1,
         status: "COMPLETED",
-        score: 0,
+        scoreRaw: 0,
         progress: 24,
       }),
     );
@@ -95,7 +95,7 @@ describe("anilist_add_to_list", () => {
         id: 50,
         mediaId: 10,
         status: "PLANNING",
-        score: 0,
+        scoreRaw: 0,
         progress: 0,
       }),
     );
@@ -114,7 +114,7 @@ describe("anilist_add_to_list", () => {
         id: 50,
         mediaId: 10,
         status: "COMPLETED",
-        score: 8,
+        scoreRaw: 80,
         progress: 0,
       }),
     );
@@ -150,7 +150,7 @@ describe("anilist_rate", () => {
         id: 99,
         mediaId: 1,
         status: "COMPLETED",
-        score: 9,
+        scoreRaw: 90,
         progress: 24,
       }),
     );
@@ -168,7 +168,7 @@ describe("anilist_rate", () => {
         id: 99,
         mediaId: 1,
         status: "COMPLETED",
-        score: 0,
+        scoreRaw: 0,
         progress: 24,
       }),
     );
@@ -323,7 +323,7 @@ describe("undo hints", () => {
         id: 50,
         mediaId: 10,
         status: "PLANNING",
-        score: 0,
+        scoreRaw: 0,
         progress: 0,
       }),
     );
@@ -371,7 +371,7 @@ describe("anilist_undo", () => {
         id: 77,
         mediaId: 200,
         status: "PLANNING",
-        score: 0,
+        scoreRaw: 0,
         progress: 0,
       }),
     );

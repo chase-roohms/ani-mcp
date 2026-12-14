@@ -254,7 +254,7 @@ export function formatScore(score10: number, format: ScoreFormat): string {
   if (score10 <= 0) return "Unscored";
   switch (format) {
     case "POINT_100":
-      return `${Math.round(score10 * 10)}/100`;
+      return `${score10 * 10}/100`;
     case "POINT_10_DECIMAL":
       return `${score10.toFixed(1)}/10`;
     case "POINT_10":
